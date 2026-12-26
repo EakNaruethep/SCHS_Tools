@@ -52,13 +52,24 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-off
   .r{grid-template-columns:minmax(0,1fr) auto;font-size:16px;min-height:38px}
   .bar{display:none}
 }
+/* แบบย่อสำหรับวางข้างตารางในหน้าสินค้า เปิดด้วย ?view=side มีแค่ปุ่มเลือกขนาดกับรูป ค่าอื่นอยู่ในตารางแล้ว */
+.side,.side body{height:100%}
+.side .app{height:100%;padding:0}
+.side .s1{height:100%;display:flex;flex-direction:column-reverse;gap:10px}
+.side .fig{flex:1 1 0;height:auto;min-height:0}
+.side .big,.side .rng,.side .rows,.side .fine{display:none}
+.side .ticks{margin:0;gap:6px}
+.side .ticks button{border:1px solid var(--ink);color:var(--ink);font-size:17px;font-weight:600;min-height:44px}
+.side .ticks button.on{color:#fff}
+.side .ask{display:block}
+.ask{display:none;margin:0 0 6px;color:var(--ink);font-weight:600;font-size:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app" id="app"></div>
 <script>
-// ค่าติดตั้งพุกเคมีแบบปั่น Kingfisher KR Resin จาก Technical Data Sheet ในแคตตาล็อกร้าน (reference/kingfisher-kr-resin-spec.md)
+// ค่าติดตั้งพุกเคมีแบบปั่น Kingfisher KR Resin จาก Technical Data Sheet ในแคตตาล็อกร้าน
 // เอกสารให้ความลึกรูเจาะกับความลึกฝังเป็นค่าเดียวกัน (hef / h0) และไม่ลงค่ารับแรงตามกฎของร้าน
 const D=[
  {m:'M10',cap:'KR 1090', capSz:'10.5 x 85',n:10,drill:12,hole:90, stud:130,torque:20, edge:70, sp:70, thk:120},
@@ -76,6 +87,7 @@ const ROWS=[
  {k:'thk',l:'คอนกรีตหนาต่ำสุด',u:'มม.'}];
 // เปิดมาที่ M16 (ขนาดที่คนค้นมากสุด) เปลี่ยนได้ด้วย ?size=M12 ใน URL ของ iframe
 const q=new URLSearchParams(location.search);
+if(q.get('view')==='side')document.documentElement.classList.add('side');
 const START=Math.max(0,D.findIndex(d=>d.m===(q.get('size')||'M16').toUpperCase()));
 const MAX=Object.fromEntries(ROWS.map(r=>[r.k,Math.max(...D.map(d=>d[r.k]))]));
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -85,7 +97,7 @@ function figure(d){
   const top=-(d.stud-d.hole), H=d.thk-top, fs=Math.max(H*0.062,10), t=fs*.3;
   const sx=d.edge, hw=d.drill/2;
   const x2=sx+hw+fs*.6;   // เส้นวัดความลึกรูเจาะ (เท่ากับความลึกฝัง)
-  const R=x2+fs*3.6;      // ขอบขวาของคอนกรีต
+  const R=x2+fs*(q.get('view')==='side'?4.8:3.6);      // ขอบขวาของคอนกรีต
   const x3=R+fs*.7;       // เส้นวัดความหนาคอนกรีต
   const xs=-fs*.9;        // เส้นวัดความยาวสตัด (ซ้าย นอกคอนกรีต)
   const vx=xs-fs*3.7, vy=top-fs*.6, vw=Math.max(x3+fs*.9,sx+d.n+fs*7)-vx, vh=d.thk+fs*2.5-vy;
@@ -130,6 +142,7 @@ root.innerHTML=`<div class="s1">
   <div>
     <div class="big"><b></b><span></span></div>
     <div class="rng"><input type="range" min="0" max="${D.length-1}" step="1" aria-label="เลือกขนาดพุกเคมี"></div>
+    <p class="ask">กดเลือกขนาดเพื่อดูระยะในรูป</p>
     <div class="ticks" style="grid-template-columns:repeat(${D.length},1fr)">${D.map((d,k)=>`<button data-k="${k}">${d.m}</button>`).join('')}</div>
     <div class="rows"></div>
     <p class="fine">หน่วยในรูปเป็นมิลลิเมตร ค่าทั้งหมดเป็นเงื่อนไขขั้นต่ำสำหรับการติดตั้ง งานโครงสร้างต้องให้วิศวกรกำหนดขนาดเสมอ</p>
